@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 项目现状基线（v0.1）
+    url: https://github.com/KleinBlue60/dsh-lan-memory/blob/main/docs/00-project-baseline.md
+    about: 查看 7 个包的职责边界、实测规模与当前已落地能力
+  - name: dsh Cordis 上下文治理探索指南
+    url: https://github.com/KleinBlue60/dsh-lan-memory/blob/main/docs/04-dsh-plugin-exploration.md
+    about: 查看 Track D0–D4 路线图、能力边界登记表与 A/B 量化评测方案

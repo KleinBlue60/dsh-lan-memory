@@ -1,0 +1,41 @@
+# LAN Memory Master Docker Compose 部署配置（兼容 Linux 服务器与常见 x86 NAS）
+# 约束要求（详见 docs/01-architecture-spec.md）：
+# 1. 建议在路由器中为 Master 主机绑定静态局域网 IP
+# 2. SQLite 与热索引 (NVME_DATA_DIR -> /data/nvme) 必须挂载本机 SSD / NVMe 盘位（严禁 SMB/NFS）
+# 3. 原始冷归档与发布库 (HDD_DATA_DIR) 可挂载大容量本地盘位
+# 提示：部署前请先运行 `node scripts/build-nas-bundle.mjs` 或直接使用 `.\scripts\deploy-nas.ps1`
+
+services:
+  mem-master:
+    build:
+      context: .
+      dockerfile: Dockerfile.master
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-slim}
+    container_name: lan-memory-master
+    restart: unless-stopped
+    ports:
+      - "${MASTER_PORT:-7788}:7788"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - MASTER_HOST=0.0.0.0
+      - MASTER_PORT=7788
+      - MASTER_ID=${MASTER_ID:-nas-dxp4800-plus}
+      - MASTER_NVME_DIR=/data/nvme
+      - MASTER_RAW_DIR=/data/raw
+      - MASTER_STAGING_DIR=/data/staging
+      - MASTER_PUBLISHED_DIR=/data/published
+      - MASTER_ADMIN_TOKEN=${MASTER_ADMIN_TOKEN:-change-me-admin-token}
+      - TEACHER_API_BASE_URL=${TEACHER_API_BASE_URL:-}
+      - TEACHER_API_KEY=${TEACHER_API_KEY:-}
+      - TEACHER_MODEL=${TEACHER_MODEL:-gpt-4o-mini}
+      - DAILY_MAX_TEACHER_USD=${DAILY_MAX_TEACHER_USD:-0.50}
+      - DAILY_MAX_TEACHER_TOKENS=${DAILY_MAX_TEACHER_TOKENS:-200000}
+      - SLEEP_CRON_HOUR=${SLEEP_CRON_HOUR:-2}
+      - SLEEP_FLUSH_WAIT_MS=${SLEEP_FLUSH_WAIT_MS:-15000}
+      - PUBLISH_AUTO_MODE=${PUBLISH_AUTO_MODE:-tiered}
+    volumes:
+      - ${NVME_DATA_DIR:-./data/nvme}:/data/nvme
+      - ${HDD_DATA_DIR:-./data}/raw:/data/raw
+      - ${HDD_DATA_DIR:-./data}/staging:/data/staging
+      - ${HDD_DATA_DIR:-./data}/published:/data/published

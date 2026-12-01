@@ -1,0 +1,57 @@
+name: Bug 反馈（Bug Report）
+description: 反馈代码缺陷、测试门禁失败或部署/运行异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！提交前请确认未粘贴任何真实 API Key、Token 或私密聊天记录。
+  - type: dropdown
+    id: component
+    attributes:
+      label: 所属模块
+      options:
+        - plugin-dsh（DeepSeek Harness 插件）
+        - worker-daemon（memd 守护进程 / MCP / 代理）
+        - master（局域网中枢 / Web 控制台 / 发布门控）
+        - plugin-sleep-distiller（夜间睡眠蒸馏）
+        - core-kernel / protocol（铁核 / 脱敏 / 协议）
+        - plugin-antigravity（Antigravity 适配器）
+        - scripts / packaging（打包与部署脚本）
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简述你遇到的异常行为以及预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 运行命令 ...
+        2. 触发操作 ...
+        3. 观察到报错 ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      placeholder: |
+        - OS（Windows / Linux / macOS）：
+        - Node.js 版本（node -v）：
+        - DeepSeek Harness (dsh) 版本（如适用）：
+        - 部署形态（本地直启 / Docker / 绿色包）：
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志或测试报告摘录
+      description: 可粘贴脱敏后的报错栈或 `test-reports/latest-report.md` 关键段落。
+      render: text

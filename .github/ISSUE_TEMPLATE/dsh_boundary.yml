@@ -1,0 +1,63 @@
+name: dsh Cordis 能力边界实证 / 探索提案
+description: 记录 DeepSeek Harness (dsh) Cordis 宿主上下文接口实测结果，或围绕「省 Token / 工具提效 / 上下文不漂移」提交探索提案
+title: "[DSH-Exploration]: "
+labels: ["dsh-exploration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        用于沉淀 `docs/04-dsh-plugin-exploration.md` 中的 Cordis 上下文调用实证与边界报告。
+  - type: dropdown
+    id: track
+    attributes:
+      label: 关联探索主线
+      options:
+        - Track D0：Cordis 上下文读/写/生命周期调用面测绘
+        - Track D1：>4KB 工具输出自动卸载分页（mem://page/N）
+        - Track D2：动态混合预取 / KV-Cache 分页 / 约束锚点防漂移
+        - Track D3：按模型动态注入 Skill 补丁
+        - Track D4：原生 /learn 斜杠命令与状态回执
+    validations:
+      required: true
+  - type: checkboxes
+    id: goals
+    attributes:
+      label: 目标贡献方向
+      options:
+        - label: 节省上下文 Token（含 KV-Cache 命中与大输出卸载）
+        - label: 工具利用提效（减少试错重试、跨轮复用、模型 Skill 补丁）
+        - label: 上下文不漂移（约束锚点常驻、跨压缩记忆桥接、零污染）
+  - type: input
+    id: dsh_version
+    attributes:
+      label: 实测 DeepSeek Harness (dsh) 版本与形态
+      placeholder: 例如：dsh Desktop v0.2.x / dsh CLI v0.2.x（Windows / macOS / Linux）
+    validations:
+      required: true
+  - type: dropdown
+    id: boundary_status
+    attributes:
+      label: 宿主能力判定结论
+      options:
+        - Native-Supported（dsh 原生 Cordis 服务/事件直接支持）
+        - Partial（部分支持，存在只读/时序/作用域限制）
+        - Host-Blocked（当前版本未开放对应接口，需兜底或向上游提议）
+        - Proposal（新探索想法，待跑探针实测）
+    validations:
+      required: true
+  - type: textarea
+    id: cordis_surface
+    attributes:
+      label: 实测 Cordis 服务名 / 事件签名 / 观察结果
+      description: 贴出实际注入的服务、事件载荷或探针输出（已脱敏）。
+      placeholder: |
+        - 注入依赖：ctx.inject([...])
+        - 事件或方法签名：...
+        - 是否可同步/异步改写上下文：是 / 否
+    validations:
+      required: true
+  - type: textarea
+    id: fallback_and_metrics
+    attributes:
+      label: 建议实现方案 / 分层兜底与量化指标观察
+      description: 说明原生实现思路或兜底路径（如 TransparentLlmProxy / 工具层），以及对 Token、工具次数或长程防漂移的影响。

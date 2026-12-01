@@ -1,0 +1,29 @@
+{
+  "name": "lan-memory-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --stream build",
+    "build:direct": "node scripts/test/run-suite.mjs --tier build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:quick": "node scripts/test/run-suite.mjs --tier quick",
+    "test:all": "node scripts/test/run-suite.mjs --tier all",
+    "test:smoke:sandbox": "node scripts/test/smoke-sandbox.mjs",
+    "test:smoke:live": "node scripts/test/smoke-live.mjs",
+    "typecheck": "pnpm -r --stream typecheck",
+    "typecheck:direct": "node scripts/test/run-suite.mjs --tier typecheck",
+    "start:master": "node packages/master/dist/cli.js",
+    "start:worker": "node packages/worker-daemon/dist/cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "description": "C12 Three-Tier Redactor Golden Dataset (synthetic dummy tokens only)",
+  "whitelistTokens": [
+    {
+      "id": "wl_uuid_v4",
+      "token": "550e8400-e29b-41d4-a716-446655440000",
+      "reason": "Standard UUID v4 must not be redacted"
+    },
+    {
+      "id": "wl_git_sha40",
+      "token": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "reason": "40-char Git commit SHA must not be redacted"
+    },
+    {
+      "id": "wl_hook_id",
+      "token": "hk_a1b2c3d4",
+      "reason": "Short system hook ID"
+    },
+    {
+      "id": "wl_session_id",
+      "token": "s_261130_ab12",
+      "reason": "Short system session ID"
+    },
+    {
+      "id": "wl_event_id",
+      "token": "e_001",
+      "reason": "Short system event ID"
+    },
+    {
+      "id": "wl_step_id",
+      "token": "p_001",
+      "reason": "Short system step ID"
+    }
+  ],
+  "mustRedactStrings": [
+    {
+      "id": "rd_openai_proj",
+      "input": "OPENAI_API_KEY=sk-proj-fakeTestSecretKeyAlpha1234567890",
+      "mustNotContain": ["sk-proj-fakeTestSecretKeyAlpha1234567890"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_github_pat",
+      "input": "git remote add origin https://ghp_FakeGitHubPatToken1234567890ABCDEF@github.com/org/repo.git",
+      "mustNotContain": ["ghp_FakeGitHubPatToken1234567890ABCDEF"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_google_api_key",
+      "input": "gemini key is AIzaSyFakeGoogleApiKey1234567890abcdefghij",
+      "mustNotContain": ["AIzaSyFakeGoogleApiKey1234567890abcdefghij"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_worker_device_token",
+      "input": "MEMD_DEVICE_TOKEN=memt_0123456789abcdef0123456789abcdef",
+      "mustNotContain": ["memt_0123456789abcdef0123456789abcdef"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_master_admin_token",
+      "input": "admin token adm_fedcba9876543210fedcba9876543210 leaked",
+      "mustNotContain": ["adm_fedcba9876543210fedcba9876543210"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_pairing_code",
+      "input": "pair with PAIR-1A2B3C4D on nas",
+      "mustNotContain": ["PAIR-1A2B3C4D"],
+      "mustContain": ["[REDACTED:API_KEY]"]
+    },
+    {
+      "id": "rd_pem_private_key",
+      "input": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAFakePemKeyDataLine1\n-----END RSA PRIVATE KEY-----",
+      "mustNotContain": ["MIIEowIBAAKCAQEAFakePemKeyDataLine1"],
+      "mustContain": ["[REDACTED:PRIVATE_KEY]"]
+    },
+    {
+      "id": "rd_bearer_header",
+      "input": "Authorization: Bearer fake-jwt-token-xyz.123.abc",
+      "mustNotContain": ["fake-jwt-token-xyz.123.abc"],
+      "mustContain": ["[REDACTED:BEARER_TOKEN]"]
+    },
+    {
+      "id": "rd_cookie_header",
+      "input": "Set-Cookie: sid=fakeSessionCookieSecret999; HttpOnly",
+      "mustNotContain": ["fakeSessionCookieSecret999"],
+      "mustContain": ["[REDACTED:COOKIE]"]
+    },
+    {
+      "id": "rd_ps_cli_admin_token",
+      "input": "powershell -File deploy-nas.ps1 -AdminToken fakeDeployAdminSecret123",
+      "mustNotContain": ["fakeDeployAdminSecret123"],
+      "mustContain": ["[REDACTED:CLI_SECRET]"]
+    },
+    {
+      "id": "rd_posix_cli_api_key",
+      "input": "curl-wrapper --api-key fakeCliApiSecret999 --password fakeCliPassword888",
+      "mustNotContain": ["fakeCliApiSecret999", "fakeCliPassword888"],
+      "mustContain": ["[REDACTED:CLI_SECRET]"]
+    },
+    {
+      "id": "rd_kv_assignments",
+      "input": "password=\"fakeDbPass42\" DB_PASS=fakePgSecret77 secret: 'fakeAppSecret99'",
+      "mustNotContain": ["fakeDbPass42", "fakePgSecret77", "fakeAppSecret99"],
+      "mustContain": ["[REDACTED:SECRET]"]
+    },
+    {
+      "id": "rd_mixed_whitelist_and_secret",
+      "input": "commit=a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 trace=550e8400-e29b-41d4-a716-446655440000 token=fakeSecretVal1234",
+      "mustNotContain": ["fakeSecretVal1234"],
+      "mustContain": [
+        "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+        "550e8400-e29b-41d4-a716-446655440000",
+        "[REDACTED:SECRET]"
+      ]
+    }
+  ],
+  "localOnlyCases": [
+    {
+      "id": "lo_windows_secret_dir",
+      "workspacePath": "D:\\Work\\Private-Secrets\\payments",
+      "patterns": ["private-secrets", "client-a"],
+      "expected": "LOCAL_ONLY"
+    },
+    {
+      "id": "lo_posix_client_dir",
+      "workspacePath": "/Users/dev/repos/client-a/api",
+      "patterns": ["private-secrets", "client-a"],
+      "expected": "LOCAL_ONLY"
+    },
+    {
+      "id": "lo_standard_project",
+      "workspacePath": "D:\\Projects\\lan-memory-mvp",
+      "patterns": ["private-secrets", "client-a"],
+      "expected": "STANDARD"
+    },
+    {
+      "id": "lo_empty_patterns",
+      "workspacePath": "D:\\Work\\Private-Secrets",
+      "patterns": [],
+      "expected": "STANDARD"
+    }
+  ]
+}

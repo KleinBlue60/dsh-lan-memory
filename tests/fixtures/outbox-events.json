@@ -1,0 +1,68 @@
+{
+  "description": "Outbox Idempotency, Poison Pill & Chinese System-1 Heuristic Decider Golden Dataset",
+  "idempotentEvent": {
+    "schemaVersion": "1.0",
+    "protocolVersion": "1.0",
+    "idempotencyKey": "idem_fixture_replay_001",
+    "machineId": "m_pc1_5060ti",
+    "relayPath": [],
+    "sessionId": "s_fixture_outbox_01",
+    "eventId": "e_001",
+    "headId": null,
+    "tailId": "tail_outbox_001",
+    "tailStatus": "DONE",
+    "agentType": "antigravity",
+    "modelId": "gemini-2.5-pro",
+    "privacyScope": "STANDARD",
+    "capturedBy": "plugin-antigravity",
+    "localStartedAt": "2026-11-30T11:00:00.000Z",
+    "durationMs": 650,
+    "signals": {
+      "hasError": true,
+      "retryCount": 1,
+      "userInterrupted": false,
+      "userCorrected": false
+    },
+    "steps": [
+      {
+        "stepId": "p_001",
+        "kind": "tool_result",
+        "startedAt": "2026-11-30T11:00:00.200Z",
+        "durationMs": 320,
+        "toolName": "run_command",
+        "status": "error",
+        "errorMessage": "ENOENT: missing dist/cli.js"
+      }
+    ]
+  },
+  "poisonPillEvent": {
+    "schemaVersion": "1.0",
+    "protocolVersion": "1.0",
+    "idempotencyKey": "idem_fixture_poison_001",
+    "machineId": "../bad_machine_id",
+    "relayPath": [],
+    "sessionId": "s_fixture_poison_01",
+    "eventId": "e_001",
+    "headId": null,
+    "tailId": null,
+    "tailStatus": "DONE",
+    "agentType": "dsh",
+    "modelId": "deepseek-chat",
+    "privacyScope": "STANDARD",
+    "capturedBy": "plugin-dsh",
+    "localStartedAt": "2026-11-30T11:05:00.000Z",
+    "durationMs": 50,
+    "signals": {
+      "hasError": false,
+      "retryCount": 0,
+      "userInterrupted": false,
+      "userCorrected": false
+    },
+    "steps": []
+  },
+  "chineseDeciderSamples": {
+    "rubric": "报错 异常 失败 重试 超时 Windows BOM 脱敏 回滚 数据库锁 内存泄漏",
+    "highValueChineseError": "Windows PowerShell 生成 worker.json 带 UTF-8 BOM 导致 JSON.parse 报错失败并触发重试",
+    "lowValueChitchat": "今天天气真不错，下午准备去买一杯咖啡散步"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lan-memory": {
+      "command": "node",
+      "args": ["../../worker-daemon/dist/cli.js", "mcp"]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.data/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+coverage/
+deploy/
+test-reports/
+*.bak
+*.log
+.DS_Store
+Thumbs.db

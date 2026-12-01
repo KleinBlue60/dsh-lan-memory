@@ -1,0 +1,25 @@
+{
+  "lan-memory-lifecycle": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ../dist/hook-cli.js",
+        "timeout": 2
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ../dist/hook-cli.js",
+        "timeout": 2
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ../dist/hook-cli.js",
+        "timeout": 2
+      }
+    ]
+  }
+}
