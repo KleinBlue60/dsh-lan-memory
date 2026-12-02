@@ -270,10 +270,19 @@ function runNode(args, label, extraEnv = undefined) {
 function runTypecheckAll() {
   const t0 = Date.now();
   const tscBin = path.join(ROOT_DIR, 'node_modules', 'typescript', 'bin', 'tsc');
-  console.log('\n>>> [typecheck] Checking all 7 packages with tsc --noEmit...');
+  console.log('\n>>> [typecheck] Checking all 7 packages in topological order...');
+  let emittedMissingDecls = 0;
   for (const pkg of PACKAGES_TOPO) {
     const tsconfig = path.join(ROOT_DIR, 'packages', pkg, 'tsconfig.json');
-    const res = spawnSync(process.execPath, [tscBin, '-p', tsconfig, '--noEmit'], {
+    const declEntry = path.join(ROOT_DIR, 'packages', pkg, 'dist', 'index.d.ts');
+    // On a clean checkout (no dist/ yet), emit .d.ts in topological order so downstream
+    // workspace packages can resolve `@lan-memory/*` type declarations during typecheck.
+    const needsDecls = !fs.existsSync(declEntry);
+    const args = needsDecls
+      ? [tscBin, '-p', tsconfig, '--emitDeclarationOnly']
+      : [tscBin, '-p', tsconfig, '--noEmit'];
+    if (needsDecls) emittedMissingDecls += 1;
+    const res = spawnSync(process.execPath, args, {
       cwd: ROOT_DIR,
       stdio: 'inherit',
       encoding: 'utf8',
@@ -284,7 +293,7 @@ function runTypecheckAll() {
         status: 'FAIL',
         exitCode: res.status ?? 1,
         durationMs: Date.now() - t0,
-        error: `tsc --noEmit failed in packages/${pkg}`,
+        error: `tsc ${needsDecls ? '--emitDeclarationOnly' : '--noEmit'} failed in packages/${pkg}`,
       };
     }
   }
@@ -293,7 +302,10 @@ function runTypecheckAll() {
     status: 'PASS',
     exitCode: 0,
     durationMs: Date.now() - t0,
-    detail: '7 packages verified',
+    detail:
+      emittedMissingDecls > 0
+        ? `7 packages verified (bootstrapped ${emittedMissingDecls} missing .d.ts)`
+        : '7 packages verified',
   };
 }
 
