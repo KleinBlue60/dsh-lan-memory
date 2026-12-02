@@ -41,6 +41,14 @@ jobs:
       - name: Run L1 release gate (typecheck + build + bundles + vitest + sandbox smoke)
         run: node scripts/test/run-suite.mjs --tier all
 
+      - name: Publish test report to Job Summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f test-reports/latest-report.md ]; then
+            cat test-reports/latest-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4

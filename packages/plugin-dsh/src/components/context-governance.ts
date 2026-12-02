@@ -643,7 +643,7 @@ export function registerDshContextGovernance(
                 thresholdChars: 1,
               },
               undefined,
-              Math.max(offloadTimeoutMs, 800)
+              Math.max(offloadTimeoutMs, 2000)
             )
             .then((off) => {
               if (off.offloaded === true && typeof off.pageId === 'string') {

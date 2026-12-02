@@ -1218,10 +1218,10 @@ export class WorkerDaemon {
     // 2. Attempt immediate drain of outbox (ensuring anchor event lands on Master even under >50 backlog)
     //    and direct submit to NAS Master. Skip second fetch if Master was already unreachable during flush!
     if (this.deviceToken) {
-      await this.flushOutbox(50, true, 3500);
+      await this.flushOutbox(50, true, 10_000);
       if (this.masterOnline) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
+        const timer = setTimeout(() => controller.abort(), 6000);
         try {
           const res = await fetch(
             `${this.config.masterUrl.replace(/\/$/, '')}/api/proposals/propose`,

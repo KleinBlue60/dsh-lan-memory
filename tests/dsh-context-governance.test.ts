@@ -332,7 +332,13 @@ describe('DSH Cordis Context Governance, /learn Command & Quantitative A/B Bench
         time: Date.now(),
         data: { shadowedSeqs: [1, 2], summary: 'Compacted early setup turns.' },
       });
-      await new Promise((r) => setTimeout(r, 80));
+      const waitDeadline = Date.now() + 3000;
+      while (
+        (govStatesRef?.get('gov_sess_1')?.compactionArchives.length ?? 0) < 1 &&
+        Date.now() < waitDeadline
+      ) {
+        await new Promise((r) => setTimeout(r, 20));
+      }
 
       const govState = govStatesRef?.get('gov_sess_1');
       expect(govState?.compactionArchives.length).toBe(1);
