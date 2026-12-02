@@ -1312,6 +1312,7 @@ export class WorkerDaemon {
     modelName: string;
     transcriptPath?: string;
     workspacePath?: string;
+    includeSkillOverlays?: boolean;
   }): Promise<Array<{ key: string; text: string }>> {
     const derivedSessionId = params.sessionId
       ? sanitizeIdSegment(params.sessionId, 'ag', 64)
@@ -1369,10 +1370,11 @@ export class WorkerDaemon {
     const decider = this.kernel.ctx.decider;
     const candidates: Array<{ key: string; text: string; score: number }> = [];
 
-    // 1. Check curated pitfalls & decisions via System-1 decider
+    // 1. Check curated pitfalls, decisions & verified fixes via System-1 decider
     const topicFiles = [
       ...this.snapshotCache.listPaths('topics/pitfalls/'),
       ...this.snapshotCache.listPaths('topics/decisions/'),
+      ...this.snapshotCache.listPaths('topics/verified/'),
     ];
     for (const rel of topicFiles) {
       const content = this.snapshotCache.readFile(rel);
@@ -1392,37 +1394,41 @@ export class WorkerDaemon {
     }
 
     // 2. Check dynamic model-specific skill overlay (C10: never written to shared static SKILL.md!)
-    const lowerUserInput = params.userInput.toLowerCase();
-    const baseSkills = this.snapshotCache
-      .listPaths('skills/')
-      .filter((p) => p.endsWith('/base.md'));
-    for (const rel of baseSkills) {
-      const skillName = rel.split('/')[1];
-      const resolved = this.snapshotCache.resolveSkillForModel(
-        skillName,
-        effectiveModel
-      );
-      if (!resolved?.matchedModelOverlay) continue;
-      const skillMentioned =
-        lowerUserInput.includes(skillName.toLowerCase()) ||
-        skillName
-          .toLowerCase()
-          .split(/[-_]+/)
-          .some((part) => part.length >= 3 && lowerUserInput.includes(part));
-      const res = await decider.noul(
-        `${skillName} ${resolved.content.slice(0, 300)}`,
-        params.userInput,
-        0.35
-      );
-      const effectiveProb = skillMentioned
-        ? Math.max(res.probability, 0.75)
-        : res.probability;
-      if (effectiveProb >= 0.35) {
-        candidates.push({
-          key: `skill-overlay:${skillName}:${resolved.matchedModelOverlay}`,
-          text: `[模型专属技能补丁 ${skillName}/${resolved.matchedModelOverlay}]\n${resolved.content.slice(0, 700)}`,
-          score: effectiveProb,
-        });
+    //    Hosts with native dynamic SkillProviders (e.g. dsh Track D3) can pass includeSkillOverlays: false
+    //    so skill overlays do not duplicate native skills or starve C09 pitfall prefetch slots.
+    if (params.includeSkillOverlays !== false) {
+      const lowerUserInput = params.userInput.toLowerCase();
+      const baseSkills = this.snapshotCache
+        .listPaths('skills/')
+        .filter((p) => p.endsWith('/base.md'));
+      for (const rel of baseSkills) {
+        const skillName = rel.split('/')[1];
+        const resolved = this.snapshotCache.resolveSkillForModel(
+          skillName,
+          effectiveModel
+        );
+        if (!resolved?.matchedModelOverlay) continue;
+        const skillMentioned =
+          lowerUserInput.includes(skillName.toLowerCase()) ||
+          skillName
+            .toLowerCase()
+            .split(/[-_]+/)
+            .some((part) => part.length >= 3 && lowerUserInput.includes(part));
+        const res = await decider.noul(
+          `${skillName} ${resolved.content.slice(0, 300)}`,
+          params.userInput,
+          0.35
+        );
+        const effectiveProb = skillMentioned
+          ? Math.max(res.probability, 0.75)
+          : res.probability;
+        if (effectiveProb >= 0.35) {
+          candidates.push({
+            key: `skill-overlay:${skillName}:${resolved.matchedModelOverlay}`,
+            text: `[模型专属技能补丁 ${skillName}/${resolved.matchedModelOverlay}]\n${resolved.content.slice(0, 700)}`,
+            score: effectiveProb,
+          });
+        }
       }
     }
 
@@ -1585,6 +1591,7 @@ export class WorkerDaemon {
           modelName: string;
           transcriptPath?: string;
           workspacePath?: string;
+          includeSkillOverlays?: boolean;
         }>(req);
         const items = await this.prefetchForAntigravity(body);
         return sendJson(res, 200, { items });

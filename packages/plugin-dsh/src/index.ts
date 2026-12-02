@@ -20,6 +20,15 @@ export {
   registerDshPromptRules,
   DEFAULT_DSH_RETRIEVAL_RULES,
 } from './components/prompt-rules.js';
+export {
+  registerDshContextGovernance,
+  absorbUserAnchors,
+  renderSessionAnchors,
+  sanitizeModelVisibleText,
+  type ContextGovernanceConfig,
+  type SessionGovernanceState,
+} from './components/context-governance.js';
+export { registerDshLearnCommand } from './components/learn-command.js';
 
 import type { Context } from 'cordis';
 import type { EventRecord, StepRecord } from '@lan-memory/protocol';

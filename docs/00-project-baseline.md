@@ -58,14 +58,16 @@
 | **已实现并验证（MVP）** | **12 项** | `E01` 设备配对、`E02` 心跳与主动探活、`E03` 会话与跨机承接、`E04` 步骤采集与脱敏、`E05` WAL 断网续传、`E06` 主机入账与因果缝合、`E07` 4 级检索与分页引擎、`E08` 睡眠触发与让路、`E09` 三级漏斗提炼与蒸馏、`E10` 审核发布与回滚、`E13` Cordis Profile 装配、`E15` 插件异常熔断 |
 | **规划扩展（Planned）** | **5 项** | `E11` 实战回归验证与自动回滚、`E12` 固化层白名单 Git 灾备、`E14` Skill 无重启可逆热切换增强、`E16` 局域网动态算力挂载、`E17` 元诊断与策略自进化提案 |
 
-### 3.3 `plugin-dsh` 当前基线边界
+### 3.3 `plugin-dsh` 当前基线能力（已合入 Phase 2 Track D0–D4）
 
-在 v0.1 基线中，[packages/plugin-dsh/src/dsh-entry.ts](../packages/plugin-dsh/src/dsh-entry.ts) 已通过 `cordis.patch.yml` 在真实 DeepSeek Harness (`dsh` v0.2+) 中完成以下 3 项原生接入：
+在当前基线中，[packages/plugin-dsh/src/dsh-entry.ts](../packages/plugin-dsh/src/dsh-entry.ts) 已通过 `cordis.patch.yml` 在真实 DeepSeek Harness (`dsh 0.2.2-rc.5` / `@deepseek-ai/cordis 4.1.0`) 中完成 6 大零依赖可插拔组件的原生接入，并通过 `npm run probe:dsh`（10/10 实机检查）与 `npm run bench:dsh`（16/16 量化对照门禁）：
 - **实时无感采集**（注入 `sessions`）：监听 `session/created`、`session/event`、`session/disposed`、`agent/error`，自动识别模型、工具耗时、报错与用户纠正信号，具备 HMR 防重游标与异常隔离。
 - **6 个原生记忆与沉淀工具**（注入 `tools`）：`memory_list_anchors`（L1）、`memory_scan_summaries`（L2）、`memory_load_curated`（L3，自动匹配当前会话 `modelId` 补丁）、`memory_trace_raw`（L4）、`memory_read_page`（外部页召回）、`memory_propose_learning`（`/learn` 主动沉淀）。
-- **检索与沉淀规则注入**（注入 `systemPrompt`）：静态注册 `lan-memory:retrieval-rules` 段落，支持按开关独立启停采集/工具/提示词。
+- **检索与沉淀规则注入**（注入 `systemPrompt`）：静态注册 `lan-memory:retrieval-rules` 段落，支持按开关独立启停各组件。
+- **Cordis 上下文治理闭环（Track D0–D3）**：`tools/post-execute` >4KB 自动卸载为 `mem://page/N` 与报错避坑预取、`agent/pre-step` C09 配额尾部预取、`systemPrompt.context({ required: true })` 压缩后自动重注目标/红线锚点、`compaction/summary` 跨压缩无损归档桥接，以及 `ctx.skills.registerProvider()` 按模型内存动态解析 Skill 补丁（C10）。
+- **原生 `/learn` 斜杠命令（Track D4）**：注册于 `ctx.commands`，支持 `/learn status`、`/learn anchors` 零 Token 直查与 `/learn [<focus>]` 触发结构化沉淀。
 
-> **基线尚未打通、列为 Phase 2 核心探索的 `dsh` 能力**：超长工具输出自动卸载成 `mem://page/N`、每轮动态混合预取与 KV-Cache 友好窗口治理、按当前模型自动注入 Skill 补丁、原生 `/learn` 斜杠命令交互，以及 Cordis 架构下「省 Token / 工具提效 / 上下文不漂移」的完整实证与量化基准。详见 [04-dsh-plugin-exploration.md](./04-dsh-plugin-exploration.md)。
+> 详细实证边界表（B04–B09）、宿主机面 vs 预设隔离面发现与 A/B 量化数据见 [04-dsh-plugin-exploration.md](./04-dsh-plugin-exploration.md)。
 
 ---
 

@@ -15,6 +15,8 @@
     "test:all": "node scripts/test/run-suite.mjs --tier all",
     "test:smoke:sandbox": "node scripts/test/smoke-sandbox.mjs",
     "test:smoke:live": "node scripts/test/smoke-live.mjs",
+    "probe:dsh": "node scripts/dsh/probe-cordis-surface.mjs --verify-plugin",
+    "bench:dsh": "node scripts/dsh/ab-benchmark.mjs",
     "typecheck": "pnpm -r --stream typecheck",
     "typecheck:direct": "node scripts/test/run-suite.mjs --tier typecheck",
     "start:master": "node packages/master/dist/cli.js",

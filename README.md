@@ -71,9 +71,9 @@ flowchart LR
 | **本机守护 `memd` + 局域网中枢 `Master` + Web 控制台** | **已落地（v0.1）** | 16 条铁核约束（C01–C16）与 12 项 MVP 事件全绿覆盖（52/52 Vitest + 9/9 沙箱真实子进程冒烟） |
 | **夜间睡眠蒸馏 & `/learn` 分级自动发布** | **已落地（v0.1）** | 支持 `manual` / `tiered` / `full_auto` 热切换，低风险记忆经四道门控立即发布 `rev_XXXX`，技能提案待审 |
 | **Antigravity 原生插件 & 透明 LLM 代理** | **已落地（v0.1）** | 300ms 硬超时 Hook + 后台异步 tail `transcript.jsonl` + OpenAI 兼容透明代理（支持 SSE 与分页） |
-| **Track D0：Cordis 上下文读/写/生命周期调用面测绘** | **探索中（Phase 2）** | 系统实证 `dsh` Cordis 宿主开放的上下文接口与边界，详见 [docs/04-dsh-plugin-exploration.md](./docs/04-dsh-plugin-exploration.md) |
-| **Track D1–D2：>4KB 自动卸载 + KV 友好分页 + 锚点防漂移** | **探索中（Phase 2）** | 后端 `ContextPager` 与 `/local/offload` 已就绪；原生对接 `dsh` 拦截与跨压缩锚点 Pinning，配 A/B 量化基准 |
-| **Track D3–D4：按模型自动 Skill 注入 + 原生 `/learn` 命令** | **探索中（Phase 2）** | 后端 `/local/skill/:name` 与 `/local/memory/propose` 已就绪；探索 `dsh` 原生动态注入与斜杠命令交互 |
+| **Track D0：Cordis 上下文读/写/生命周期调用面测绘** | **已实证（`dsh 0.2.2-rc.5`）** | `npm run probe:dsh` 完成 B04–B09 全项边界实测与 10/10 真实插件端到端验证，详见 [docs/04-dsh-plugin-exploration.md](./docs/04-dsh-plugin-exploration.md) |
+| **Track D1–D2：>4KB 自动卸载 + 避坑预取 + 锚点防漂移** | **已落地并量化验证** | 原生接入 `tools/post-execute`、`agent/pre-step`、`systemPrompt.context({ required: true })` 与 `compaction/summary` 归档桥接；A/B 基准累计输入 Token **-42.53%**、>4KB 压缩 **87.98%**、红线/决策保留 **100%** |
+| **Track D3–D4：按模型动态 SkillProvider + 原生 `/learn` 命令** | **已落地并验证** | 原生接入 `ctx.skills.registerProvider()`（C10 内存拼接模型补丁）与 `ctx.commands.register('learn')`（`status`/`anchors` 零 Token 直查） |
 
 ---
 
@@ -186,9 +186,15 @@ if (Test-Path deploy\worker-bundle.zip) { Remove-Item deploy\worker-bundle.zip -
 # L0 开发快检（全 7 包类型检查 + 核心/黄金数据集用例）
 node scripts/test/run-suite.mjs --tier quick
 
-# L1 发版全量门禁（Typecheck -> Build -> NAS/Worker 打包 -> 52/52 Vitest -> 9/9 沙箱真实子进程冒烟）
+# L1 发版全量门禁（Typecheck -> Build -> NAS/Worker 打包 -> 全量 Vitest -> 9/9 沙箱真实子进程冒烟）
 # 自动产出报告至 test-reports/latest-report.md
 node scripts/test/run-suite.mjs --tier all
+
+# 可复现 A/B 量化对照实验（省 Token / 工具利用提效 / 上下文不漂移，16/16 门禁）
+npm run bench:dsh
+
+# 真实 DeepSeek Harness (dsh) 宿主机面 Cordis 探针 + 真实插件 10/10 端到端校验（需本机安装 dsh）
+npm run probe:dsh
 
 # L2 沙箱真实子进程冒烟
 node scripts/test/smoke-sandbox.mjs

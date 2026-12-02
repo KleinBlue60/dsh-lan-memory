@@ -11,15 +11,27 @@ const CJK_STOP_CHARS = new Set([
   '从', '到', '以', '用', '中', '有', '个', '一', '不',
 ]);
 
+const EN_STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'when', 'from', 'that', 'this', 'into',
+  'is', 'are', 'was', 'were', 'be', 'been', 'to', 'of', 'in', 'on',
+  'at', 'by', 'as', 'an', 'or', 'if', 'it', 'its', 'do', 'does',
+  'did', 'can', 'will', 'should', 'have', 'has', 'had', 'use', 'using',
+]);
+
+const TECH_IDENTIFIER_RE =
+  /^[a-z0-9]+(?:_[a-z0-9]+)+$|^(?:err|ts|http|exit|econn|enoent|eperm|eacces)[a-z0-9_-]*\d+$/i;
+
 function tokenizeWeighted(text: string): Map<string, number> {
   const weights = new Map<string, number>();
   const lower = text.toLowerCase();
 
-  // ASCII/Latin/numeric/path tokens (weight 1.0)
+  // ASCII/Latin/numeric/path tokens (weight 1.0; structured technical identifiers like snake_case / error codes get 2.0)
   const asciiMatches = lower.match(/[a-z0-9_./-]{2,}/g);
   if (asciiMatches) {
     for (const m of asciiMatches) {
-      weights.set(m, 1.0);
+      if (EN_STOP_WORDS.has(m)) continue;
+      const w = TECH_IDENTIFIER_RE.test(m) ? 2.0 : 1.0;
+      weights.set(m, Math.max(weights.get(m) ?? 0, w));
     }
   }
 
@@ -73,6 +85,23 @@ function overlapScore(a: string, b: string): number {
   }
   if (normA === 0 || normB === 0) return 0;
   return dot / Math.sqrt(normA * normB);
+}
+
+function stripMemoryStatePrefix(text: string): string {
+  return text
+    .replace(
+      /^(?:记忆摘要\s*\([^)]*\)|历史页\s+mem:\/\/page\/\d+\s+摘要)\s*[:：]\s*/i,
+      ''
+    )
+    .replace(/^历史轮次折叠\s*\(\d+\s*条消息\)\s*[:：]\s*/i, '')
+    .trim();
+}
+
+function extractRelevanceQuery(proposition: string): string | null {
+  const m = /「([\s\S]+)」/.exec(proposition);
+  if (!m) return null;
+  const inner = m[1].trim();
+  return inner.length > 0 ? inner : null;
 }
 
 /**
@@ -139,28 +168,38 @@ export class HeuristicDeciderService implements DeciderService {
     threshold = 0.55
   ): Promise<NoulResult> {
     const t0 = performance.now();
-    const lowerState = state.toLowerCase();
+    const relevanceQuery = extractRelevanceQuery(proposition);
+    const cleanState = stripMemoryStatePrefix(state);
+    const lowerState = cleanState.toLowerCase();
     const lowerProp = proposition.toLowerCase();
 
     let probability = overlapScore(state, proposition);
+    if (relevanceQuery !== null) {
+      probability = Math.max(
+        probability,
+        overlapScore(cleanState, relevanceQuery)
+      );
+    } else {
+      // Built-in fast semantic detectors for direct classification propositions
+      // (skipped for quoted relevance queries so generic words like "error" inside
+      // a user query do not falsely match unrelated pitfall documents)
+      if (
+        /correct|纠正|否定|别这么|换个|错了/.test(lowerProp) &&
+        /(不对|错了|别这样|不要这么|换个|wrong|don't do|instead|revert|回滚)/.test(
+          lowerState
+        )
+      ) {
+        probability = Math.max(probability, 0.88);
+      }
 
-    // Built-in fast semantic detectors for high-frequency memory signals
-    if (
-      /correct|纠正|否定|别这么|换个|错了/.test(lowerProp) &&
-      /(不对|错了|别这样|不要这么|换个|wrong|don't do|instead|revert|回滚)/.test(
-        lowerState
-      )
-    ) {
-      probability = Math.max(probability, 0.88);
-    }
-
-    if (
-      /fail|error|loop|失败|报错|死循环/.test(lowerProp) &&
-      /(error|exception|exit code [1-9]|permission denied|failed|timeout|报错|失败)/.test(
-        lowerState
-      )
-    ) {
-      probability = Math.max(probability, 0.86);
+      if (
+        /fail|error|loop|失败|报错|死循环/.test(lowerProp) &&
+        /(error|exception|exit code [1-9]|permission denied|failed|timeout|报错|失败)/.test(
+          lowerState
+        )
+      ) {
+        probability = Math.max(probability, 0.86);
+      }
     }
 
     probability = Math.min(0.99, Math.max(0.01, Number(probability.toFixed(4))));
