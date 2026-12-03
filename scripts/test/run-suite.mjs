@@ -857,6 +857,31 @@ try {
     console.log(
       `VERDICT: ${report.verdict} (tier=${report.tier}, ${(report.totalDurationMs / 1000).toFixed(2)}s)`
     );
+
+    if (process.env.GITHUB_ACTIONS === 'true' && !allOk) {
+      const escapeGh = (s) =>
+        String(s ?? '')
+          .replace(/%/g, '%25')
+          .replace(/\r/g, '%0D')
+          .replace(/\n/g, '%0A');
+      const escapeGhProp = (s) =>
+        escapeGh(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+      for (const st of stages) {
+        if (st.status !== 'FAIL') continue;
+        if (st.stage === 'vitest' && st.vitestSummary?.failures?.length) {
+          for (const f of st.vitestSummary.failures) {
+            const firstMsg = (f.messages?.[0] ?? 'Test failed').split('\n').slice(0, 4).join(' | ');
+            console.log(
+              `::error file=${escapeGhProp(f.suite)},title=${escapeGhProp(f.testName)}::${escapeGh(firstMsg)}`
+            );
+          }
+        } else {
+          console.log(
+            `::error title=${escapeGhProp(`L1 Stage Failed: ${st.stage}`)}::${escapeGh(st.error ?? `exit code ${st.exitCode}`)}`
+          );
+        }
+      }
+    }
     console.log(`Report written to: ${path.relative(ROOT_DIR, path.join(reportDir, 'latest-report.md')).replace(/\\/g, '/')}`);
     console.log(`========================================`);
   }

@@ -63,6 +63,7 @@ class DshFidelityRuntime {
     this.ctx = new ContextCtor();
     this.compactionHighWaterTokens = options.compactionHighWaterTokens ?? 2600;
     this.keepRecentMessages = options.keepRecentMessages ?? 6;
+    this.waitAfterCompaction = options.waitAfterCompaction ?? null;
 
     this.sessionsList = [];
     this.toolsMap = new Map();
@@ -328,6 +329,10 @@ class DshFidelityRuntime {
         content: [{ type: 'text', text: lossySummaryText }],
       });
 
+      const beforeCompactionToken = this.waitAfterCompaction
+        ? this.waitAfterCompaction.before(sessionId)
+        : null;
+
       const summaryEv = emitSessionEvent('compaction/summary', {
         shadowedSeqs,
         summary: lossySummaryText,
@@ -348,8 +353,10 @@ class DshFidelityRuntime {
         remainingNodes: surfaceEntries.length,
       });
 
-      // Allow async compaction bridge (/local/offload) to complete before next step assembly
-      await new Promise((r) => setTimeout(r, 35));
+      // Deterministically wait for async compaction bridge (/local/offload) before next step assembly
+      if (this.waitAfterCompaction) {
+        await this.waitAfterCompaction.after(sessionId, beforeCompactionToken);
+      }
       return true;
     };
 
@@ -1159,6 +1166,20 @@ async function runSingleArm({
   const runtime = new DshFidelityRuntime(ContextCtor, {
     compactionHighWaterTokens: 6000,
     keepRecentMessages: 4,
+    waitAfterCompaction: enablePlugin
+      ? {
+          before: (sid) => govStatesRef?.get(sid)?.compactionArchives?.length ?? 0,
+          after: async (sid, prevCount) => {
+            const deadline = Date.now() + 3000;
+            while (
+              (govStatesRef?.get(sid)?.compactionArchives?.length ?? 0) <= prevCount &&
+              Date.now() < deadline
+            ) {
+              await new Promise((r) => setTimeout(r, 10));
+            }
+          },
+        }
+      : null,
   });
 
   try {
